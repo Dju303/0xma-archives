@@ -90,3 +90,21 @@ dialog::backdrop{background:rgba(10,10,10,.75)}
 @media(max-width:820px){.intro,.about,.proj,.dlg{grid-template-columns:minmax(0,1fr)}.year{grid-template-columns:minmax(0,1fr)}.dlg .ph img{max-height:50vh}}
 @media(max-width:600px){.hang{columns:3 90px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.dot{width:20px;height:28px}}
 @media(prefers-reduced-motion:reduce){.hang a{transition:none}.hang a:hover{transform:none}}
+/* Bande de collections : images pleine hauteur bord à bord, défilement horizontal, titre géant posé dessus. */
+.strip{position:relative;height:calc(100svh - 58px);min-height:420px;max-height:1000px;background:var(--wall)}
+.track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.track:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.panel{position:relative;flex:0 0 auto;height:100%;scroll-snap-align:start;display:block;overflow:hidden;background:#0d0d0d}
+.panel img{height:100%;width:auto;max-width:none;aspect-ratio:auto 5/8;object-fit:cover;transition:transform .6s ease,filter .4s}
+.panel:hover img,.panel:focus-visible img{transform:scale(1.03)}
+.panel:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.cap{position:absolute;left:20px;top:18px;right:20px;display:flex;gap:10px;align-items:baseline;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55);opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;pointer-events:none}
+.cap b{font:500 15px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.cap span{font-size:14px;opacity:.8}
+.panel:hover .cap,.panel:focus-visible .cap{opacity:1;transform:none}
+.giant{position:absolute;left:max(2vw,12px);bottom:max(1vw,8px);margin:0;font:400 clamp(72px,13vw,210px)/.82 Anton,Impact,sans-serif;text-transform:uppercase;color:#fbf8f1;mix-blend-mode:difference;pointer-events:none}
+.hint{position:absolute;right:max(2vw,12px);bottom:max(1.4vw,10px);margin:0;color:#fbf8f1;mix-blend-mode:difference;font-size:14px;pointer-events:none}
+@media(hover:none){.cap{opacity:1;transform:none}}
+@media(max-width:700px){.strip{height:auto;max-height:none}.track{flex-direction:column;overflow:visible}.panel{height:auto}.panel img{width:100%;height:auto}.giant{display:none}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){.panel img,.cap{transition:none}.panel:hover img{transform:none}}

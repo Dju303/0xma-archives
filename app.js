@@ -38,16 +38,22 @@ const coversReady=get('/tokens?metadata.name.in='+encodeURIComponent(JSON.string
 const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
 
 function home(){
- const card=p=>`<a class="card" href="#/${p.slug}"><div class="ph">${img(covers[p.slug],local(p),'')}</div><b>${esc(p.t)}</b><span>${fmt(p.d)}</span></a>`;
+ const panel=(p,i)=>`<a class="panel" href="#/${p.slug}" aria-label="${esc(p.t)}, ${p.d.slice(0,4)}">${img(covers[p.slug],local(p),p.t,i>3)}<span class="cap"><b>${esc(p.t)}</b><span>${p.d.slice(0,4)}</span></span></a>`;
  app.innerHTML=`
+ <section class="strip" aria-label="Collections">
+  <div class="track" id="track" tabindex="0">${P.map(panel).join('')}</div>
+  <p class="giant" aria-hidden="true">Œuvres</p>
+  <p class="hint" aria-hidden="true">Défiler</p>
+ </section>
  <section class="band"><div class="in intro">
   <h1>Olivier Mattia, œuvres génératives</h1>
-  <div><p class="lede"><strong>Douze projets publiés sur fxhash sous le nom 0xma</strong>, de juin 2022 à avril 2025. Collages, architectures et tissages écrits en code avec p5.js. Chaque projet est un programme qui produit une série d'exemplaires uniques ; ouvrez-en un pour voir chaque exemplaire et son propriétaire actuel.</p>
-  <div class="facts"><div><b>${P.length}</b><span>projets</span></div><div><b id="f-n">…</b><span>exemplaires en circulation</span></div><div><b id="f-o">…</b><span>collectionneurs</span></div></div></div>
- </div></section>
- <section class="wall" aria-label="Accrochage de toutes les œuvres"><div class="hang">${P.map(p=>`<a href="#/${p.slug}" aria-label="${esc(p.t)}">${img(covers[p.slug],local(p),p.t)}</a>`).join('')}</div></section>
- <section class="band"><div class="in"><h2>Œuvres</h2><p class="sub">Classées par date de publication.</p>
- ${years.map(y=>`<div class="year"><h3>${y}</h3><div class="grid">${P.filter(p=>p.d.startsWith(y)).map(card).join('')}</div></div>`).join('')}</div></section>`;
+  <div><p class="lede"><strong>Douze collections publiées sur fxhash sous le nom 0xma</strong>, de juin 2022 à avril 2025. Collages, architectures et tissages écrits en code avec p5.js. Chaque collection est un programme qui produit une série d'exemplaires uniques ; ouvrez-en une pour voir chaque exemplaire et son propriétaire actuel.</p>
+  <div class="facts"><div><b>${P.length}</b><span>collections</span></div><div><b id="f-n">…</b><span>exemplaires en circulation</span></div><div><b id="f-o">…</b><span>collectionneurs</span></div></div></div>
+ </div></section>`;
+ const t=$('track');
+ // La molette verticale fait défiler la bande horizontalement, sauf sur écran étroit où la bande s'empile.
+ t.addEventListener('wheel',e=>{if(innerWidth<=700||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const max=t.scrollWidth-t.clientWidth;if((e.deltaY<0&&t.scrollLeft<=0)||(e.deltaY>0&&t.scrollLeft>=max-1))return;e.preventDefault();t.scrollLeft+=e.deltaY},{passive:false});
+ t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();t.scrollBy({left:(e.key==='ArrowRight'?1:-1)*t.clientWidth*.4,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
  totals();
 }
 async function totals(){
