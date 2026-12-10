@@ -97,7 +97,7 @@ const filtered=()=>{const q=($('q')?.value||'').trim().toLowerCase().replace(/^#
 function drawIts(){
  const l=filtered();
  $('st').textContent=list.length?`${l.length} exemplaire${l.length>1?'s':''} affiché${l.length>1?'s':''} sur ${list.length}. Propriétaires lus en direct sur Tezos.`:'';
- $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img(it.th||it.disp,local(cur),'')}</div><b>#${it.n}</b><span class="own${it.addr===ARTIST?' me':''}">${esc(who(it))}</span></button>`).join('');
+ $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img(it.disp||it.th,local(cur),'')}</div><b>#${it.n}</b><span class="own${it.addr===ARTIST?' me':''}">${esc(who(it))}</span></button>`).join('');
  $('more').hidden=l.length<=shown;
 }
 
