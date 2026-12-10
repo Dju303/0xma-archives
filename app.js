@@ -1,0 +1,153 @@
+{
+const ARTIST='tz1WtbcACsCduN22r4jup9ZcpTa8MX5ibAdV';
+const BURN='tz1burnburnburnburnburnburnburjAYjjX';
+const API='https://api.tzkt.io/v1';
+const V2='KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi',V3='KT1EfsNuqwLAWDd3o4pvfUx1CAh5GMdTrRvr';
+// Projets : contrat gentk, code générateur (identifie la série sans ambiguïté), date de publication.
+const P=[
+ {slug:'generative-composition',t:'Generative Composition',d:'2022-06-04',id:14179,c:V2,g:'ipfs://Qma9ZwGJF3HVoN8cX8Qy78siHeWUZ34h8CNvzFckA5BaV2',a:'generative-composition'},
+ {slug:'human-nonsense-filter',t:'Human Nonsense Filter',d:'2022-07-01',id:15718,c:V2,g:'ipfs://QmUFcu7StRjiaEJpKW7uSy2CZb5KeR5pLFBxttWBabmTyT',a:'human-nonsense-filter'},
+ {slug:'apartments',t:'Apartments',d:'2022-07-14',id:16417,c:V2,g:'ipfs://QmWZseuvzHfcUJBDvwgPgChZA61P62SZmggC9x1ocfnNud',a:'apartments'},
+ {slug:'building-a-monument',t:'Building a Monument',d:'2022-07-24',id:16921,c:V2,g:'ipfs://QmSyCrmnQ1AUMKB1ybBXc2QU3vF2akFcvTiFR31rv9bAFH',a:'building-a-monument'},
+ {slug:'un-bouquet-pour-papa',t:'Un bouquet pour Papa',d:'2022-09-15',id:19435,c:V2,g:'ipfs://QmQJ6ebEV15TZB6tgya6HAkBsQLx4NLEs9jhCnrZTuxEJa',a:'un-bouquet-pour-papa'},
+ {slug:'vandal',t:'Vandal',d:'2022-10-30',id:20837,c:V2,g:'ipfs://QmUTqn53dWJbPUmrKUhBmQLb2SrWfdsLTdgvepGeYAoNdh',a:'vandal'},
+ {slug:'fx-embroidery',t:'fx(embroidery)',d:'2022-11-17',id:21516,c:V2,g:'ipfs://QmcmfsnLPsPzs9wS4JUx3B4thzyCwCohUwyseuVnQuM4kZ',a:'fx(embroidery)'},
+ {slug:'fragments-of-metropolis',t:'Fragments of Metropolis',d:'2023-01-19',id:23960,c:V2,g:'ipfs://QmS5SscU3DTptLdQYoEWmFftcSGxRBs9E2HViYANJr9rVB',a:'fragments-of-metropolis'},
+ {slug:'deconstruction-ii',t:'(de)construction II',d:'2023-04-24',id:26841,c:V3,g:'ipfs://Qma4L7AZHfKnQ3BEsDgBpn2xDhzhcciG1JC4VqBzVseff3',a:'(de)construction-ii'},
+ {slug:'map',t:'M.A.P.',d:'2023-09-20',id:28950,c:V3,g:'ipfs://QmQWAzBjbtACLw6HkcX8LX1bMxwknseEvnn64FfuoNYWYc',a:'m.a.p.'},
+ {slug:'5-grid-compression',t:'5-grid Compression',d:'2023-12-04',id:29623,c:V3,g:'onchfs://bddee2269104a4e8a9e5416089818e35d876cc5c5fb3f45cd42352439ee80e12',a:'5-grid-compression',chain:1},
+ {slug:'wefts',t:'Wefts',d:'2025-04-02',id:31667,c:V3,g:'onchfs://796a4ccb6da7e43685e8801fbd0d3b7520327bef9b4212cdbbd3582b1a3dbc56',a:'wefts',chain:1}
+];
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>parse(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const short=a=>a.slice(0,6)+'…'+a.slice(-4);
+const cid=u=>typeof u==='string'&&u.startsWith('ipfs://')?u.slice(7).split('?')[0]:null;
+// Images HD servies par le CDN d'objkt ; repli sur une passerelle IPFS puis sur la vignette locale.
+const hd=u=>{const c=cid(u);return c?'https://assets.objkt.media/file/assets-003/'+c+'/artifact':''};
+const fallback=u=>{const c=cid(u);return c?'https://ipfs.io/ipfs/'+c:''};
+window.imgErr=(el)=>{const f=el.dataset.f;if(f&&el.src!==f){el.src=f;el.dataset.f=el.dataset.l||''}else if(el.dataset.l&&el.src.indexOf(el.dataset.l)<0){el.src=el.dataset.l}};
+const img=(u,local,alt,lazy=true)=>{const s=hd(u)||local;return `<img src="${esc(s)}" data-f="${esc(fallback(u)||local)}" data-l="${esc(local)}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
+const local=p=>'img/'+p.slug+'.webp';
+const get=async q=>{const r=await fetch(API+q);if(!r.ok)throw new Error('TzKT '+r.status);return r.json()};
+const covers={};
+const coversReady=get('/tokens?metadata.name.in='+encodeURIComponent(JSON.stringify(P.map(p=>p.t+' #1')))+'&select=contract.address,metadata.name,metadata.displayUri&limit=100')
+ .then(rows=>{for(const r of rows){const p=P.find(p=>p.t+' #1'===r['metadata.name']&&p.c===r['contract.address']);if(p)covers[p.slug]=r['metadata.displayUri']}}).catch(()=>{});
+const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
+const nav=h=>document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h)||a.setAttribute('aria-current','page')||true);
+
+function home(){
+ const card=p=>`<a class="card" href="#/${p.slug}"><div class="ph">${img(covers[p.slug],local(p),'')}</div><b>${esc(p.t)}</b><span>${fmt(p.d)}</span></a>`;
+ app.innerHTML=`
+ <section class="band"><div class="in intro">
+  <h1>Olivier Mattia, œuvres génératives</h1>
+  <div><p class="lede"><strong>Douze projets publiés sur fxhash sous le nom 0xma</strong>, de juin 2022 à avril 2025. Collages, architectures et tissages écrits en code avec p5.js. Chaque projet est un programme qui produit une série d'exemplaires uniques ; ouvrez-en un pour voir chaque exemplaire et son propriétaire actuel.</p>
+  <div class="facts"><div><b>${P.length}</b><span>projets</span></div><div><b id="f-n">…</b><span>exemplaires en circulation</span></div><div><b id="f-o">…</b><span>collectionneurs</span></div></div></div>
+ </div></section>
+ <section class="wall" aria-label="Accrochage de toutes les œuvres"><div class="hang">${P.map(p=>`<a href="#/${p.slug}" aria-label="${esc(p.t)}">${img(covers[p.slug],local(p),p.t)}</a>`).join('')}</div></section>
+ <section class="band"><div class="in"><h2>Œuvres</h2><p class="sub">Classées par date de publication.</p>
+ ${years.map(y=>`<div class="year"><h3>${y}</h3><div class="grid">${P.filter(p=>p.d.startsWith(y)).map(card).join('')}</div></div>`).join('')}</div></section>`;
+ totals();
+}
+async function totals(){
+ try{
+  const q=c=>`/tokens/balances?token.contract=${c}&token.metadata.generatorUri.in=${encodeURIComponent(JSON.stringify(P.filter(p=>p.c===c).map(p=>p.g)))}&balance.gt=0&account.ne=${BURN}&select=account.address&limit=10000`;
+  const rows=(await Promise.all([get(q(V2)),get(q(V3))])).flat();
+  const n=$('f-n'),o=$('f-o');if(!n)return;
+  n.textContent=rows.length.toLocaleString('fr-FR');o.textContent=new Set(rows).size.toLocaleString('fr-FR');
+ }catch(e){const n=$('f-n');if(n){n.textContent='—';$('f-o').textContent='—'}}
+}
+
+let list=[],shown=48,cur=null;
+async function project(p){
+ cur=p;shown=48;list=[];
+ app.innerHTML=`<section class="band"><div class="in">
+  <a class="back" href="#/">‹ Toutes les œuvres</a>
+  <div class="proj"><div class="cover">${img(covers[p.slug],local(p),p.t,false)}</div>
+  <div><h1>${esc(p.t)}</h1>
+   <dl class="kv"><dt>Publication</dt><dd>${fmt(p.d)}</dd><dt>Projet fxhash</dt><dd>n° ${p.id}</dd><dt>Code</dt><dd>${p.chain?'stocké sur la blockchain Tezos':'IPFS'}</dd><dt>Exemplaires</dt><dd id="p-n">…</dd><dt>Collectionneurs</dt><dd id="p-o">…</dd></dl>
+   <div id="p-top"></div>
+   <p class="desc" id="p-desc"></p>
+   <p><a href="https://killedbyapixel.github.io/fxhashArchive/#/token/${esc(p.a)}">Voir le projet dans l'archive fxhash</a></p>
+  </div></div>
+  <h2 style="margin-top:48px">Exemplaires et propriétaires</h2>
+  <div class="tools"><input id="q" type="search" placeholder="Rechercher un numéro ou un propriétaire" aria-label="Rechercher un numéro ou un propriétaire"><select id="sort" aria-label="Trier"><option value="n">Par numéro</option><option value="o">Par propriétaire</option></select></div>
+  <p class="status" id="st">Lecture des propriétaires sur la blockchain…</p>
+  <div class="grid" id="its"></div>
+  <button class="btn ghost more" id="more" type="button" hidden>Afficher plus</button>
+ </div></section>`;
+ $('q').addEventListener('input',()=>{shown=48;drawIts()});
+ $('sort').addEventListener('change',()=>{shown=48;drawIts()});
+ $('more').addEventListener('click',()=>{shown+=48;drawIts()});
+ try{
+  const rows=await get(`/tokens/balances?token.contract=${p.c}&token.metadata.generatorUri=${encodeURIComponent(p.g)}&balance.gt=0&account.ne=${BURN}&select=account,token.tokenId,token.metadata.name,token.metadata.displayUri,token.metadata.thumbnailUri,token.metadata.description,lastTime&limit=10000`);
+  if(cur!==p)return;
+  list=rows.map(r=>({id:r['token.tokenId'],name:r['token.metadata.name']||'',n:+((r['token.metadata.name']||'').split('#').pop())||0,disp:r['token.metadata.displayUri'],th:r['token.metadata.thumbnailUri'],addr:r.account.address,alias:r.account.alias||'',since:r.lastTime})).sort((a,b)=>a.n-b.n);
+  const desc=rows[0]&&rows[0]['token.metadata.description'];if(desc)$('p-desc').textContent=desc;
+  const by={};for(const it of list)(by[it.addr]=by[it.addr]||{addr:it.addr,alias:it.alias,k:0}).k++;
+  const top=Object.values(by).sort((a,b)=>b.k-a.k).slice(0,5),max=top[0]?.k||1;
+  $('p-n').textContent=list.length.toLocaleString('fr-FR')+' en circulation';$('p-o').textContent=Object.keys(by).length.toLocaleString('fr-FR');
+  $('p-top').innerHTML=top.length?'<p class="status">Plus grands collectionneurs</p>'+top.map(o=>`<div class="bar"><i style="width:${Math.max(4,o.k/max*60)}%"></i><span><a href="https://objkt.com/users/${esc(o.addr)}">${esc(who(o))}</a> · ${o.k}</span></div>`).join(''):'';
+  drawIts();
+ }catch(e){if(cur===p)$('st').textContent='Impossible de joindre TzKT pour le moment. Réessayez dans quelques minutes.'}
+}
+const who=o=>o.addr===ARTIST?'0xma (l\'artiste)':(o.alias||short(o.addr));
+const filtered=()=>{const q=($('q')?.value||'').trim().toLowerCase().replace(/^#/,'');let l=list.filter(it=>!q||String(it.n)===q||it.addr.toLowerCase().includes(q)||it.alias.toLowerCase().includes(q));if($('sort')?.value==='o')l=[...l].sort((a,b)=>who(a).localeCompare(who(b))||a.n-b.n);return l};
+function drawIts(){
+ const l=filtered();
+ $('st').textContent=list.length?`${l.length} exemplaire${l.length>1?'s':''} affiché${l.length>1?'s':''} sur ${list.length}. Propriétaires lus en direct sur Tezos.`:'';
+ $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img(it.th||it.disp,local(cur),'')}</div><b>#${it.n}</b><span class="own${it.addr===ARTIST?' me':''}">${esc(who(it))}</span></button>`).join('');
+ $('more').hidden=l.length<=shown;
+}
+
+const dlg=$('dlg');let at=-1;
+function openIt(k){
+ const l=filtered();at=l.findIndex(it=>it.id===k);if(at<0)return;const it=l[at];
+ const im=$('dlg-img');im.src=hd(it.disp)||local(cur);im.dataset.f=fallback(it.disp);im.dataset.l=local(cur);im.onerror=()=>imgErr(im);im.alt=it.name;
+ $('dlg-t').textContent=it.name;
+ $('dlg-dl').innerHTML=[['Propriétaire',`<a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`],['Adresse',esc(it.addr)],['Depuis',it.since?esc(fmt(it.since)):'—'],['Jeton',esc(cur.c===V2?'gentk v2':'gentk v3')+' n° '+esc(it.id)]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ $('dlg-a').href=`https://objkt.com/tokens/${cur.c}/${encodeURIComponent(it.id)}`;
+ if(!dlg.open)dlg.showModal();
+}
+const step=d=>{const l=filtered();if(!l.length)return;openIt(l[(at+d+l.length)%l.length].id)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openIt(b.dataset.k)});
+$('dlg-x').addEventListener('click',()=>dlg.close());
+$('dlg-prev').addEventListener('click',()=>step(-1));
+$('dlg-next').addEventListener('click',()=>step(1));
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+
+function chrono(){
+ const t0=parse('2022-05-01').getTime(),t1=parse('2025-06-01').getTime();
+ const pos=s=>((parse(s).getTime()-t0)/(t1-t0)*100).toFixed(2)+'%';
+ app.innerHTML=`<section class="band"><div class="in"><h2>Chronologie</h2><p class="sub">Chaque vignette est placée à sa date réelle de publication : onze projets entre juin 2022 et décembre 2023, puis Wefts en avril 2025.</p>
+ <div class="line"><div class="axis"></div>${['2023','2024','2025'].map(y=>`<span class="yr" style="left:${pos(y+'-01-01')}">${y}</span>`).join('')}${P.map(p=>`<span class="tick" style="left:${pos(p.d)}"></span><a class="dot" href="#/${p.slug}" style="left:${pos(p.d)}" aria-label="${esc(p.t)}, ${fmt(p.d)}">${img(covers[p.slug],local(p),'')}</a>`).join('')}</div>
+ <div class="grid" style="margin-top:40px">${P.map(p=>`<a class="card" href="#/${p.slug}"><b>${esc(p.t)}</b><span>${fmt(p.d)}</span></a>`).join('')}</div></div></section>`;
+}
+function about(){
+ app.innerHTML=`<section class="band"><div class="in about"><div><h2>À propos</h2>
+ <p>Olivier Mattia publie sous le nom 0xma des œuvres génératives écrites avec p5.js. La plupart s'enregistrent en PNG avec la touche S, et les touches 1 à 9 changent la résolution du rendu.</p>
+ <p>fxhash ayant fermé, ce site lit directement la blockchain Tezos : la liste des exemplaires et leurs propriétaires sont toujours à jour. Les images viennent d'objkt. <i>5-grid Compression</i> et <i>Wefts</i> ont leur code stocké sur la chaîne elle-même.</p></div>
+ <ul class="links">
+  <li><a href="https://objkt.com/users/${ARTIST}/created">Œuvres sur objkt</a><span>objkt.com</span></li>
+  <li><a href="https://killedbyapixel.github.io/fxhashArchive/#/artist/${ARTIST}">Page artiste sur l'archive fxhash</a><span>killedbyapixel.github.io</span></li>
+  <li><a href="https://tzkt.io/${ARTIST}">Adresse Tezos sur TzKT</a><span>${short(ARTIST)}</span></li>
+  <li><a href="https://x.com/0xm4tt1a">Twitter / X</a><span>@0xm4tt1a</span></li>
+ </ul></div></section>`;
+}
+
+async function route(){
+ const h=location.hash.replace(/^#\/?/,'');
+ await Promise.race([coversReady,new Promise(r=>setTimeout(r,1500))]);
+ if(dlg.open)dlg.close();
+ const p=P.find(p=>p.slug===h);
+ if(p)project(p);else if(h==='chronologie')chrono();else if(h==='a-propos')about();else home();
+ document.querySelectorAll('nav a').forEach(a=>{const on=a.getAttribute('href')==='#/'+(p?'':h);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ document.title=p?p.t+' · 0xma':'0xma, archives';
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+route();
+}
