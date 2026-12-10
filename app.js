@@ -36,7 +36,6 @@ const covers={};
 const coversReady=get('/tokens?metadata.name.in='+encodeURIComponent(JSON.stringify(P.map(p=>p.t+' #1')))+'&select=contract.address,metadata.name,metadata.displayUri&limit=100')
  .then(rows=>{for(const r of rows){const p=P.find(p=>p.t+' #1'===r['metadata.name']&&p.c===r['contract.address']);if(p)covers[p.slug]=r['metadata.displayUri']}}).catch(()=>{});
 const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
-const nav=h=>document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')===h)||a.setAttribute('aria-current','page')||true);
 
 function home(){
  const card=p=>`<a class="card" href="#/${p.slug}"><div class="ph">${img(covers[p.slug],local(p),'')}</div><b>${esc(p.t)}</b><span>${fmt(p.d)}</span></a>`;
