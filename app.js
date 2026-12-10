@@ -1,10 +1,16 @@
 {
-const ARTIST='tz1WtbcACsCduN22r4jup9ZcpTa8MX5ibAdV';
+const ARTIST='tz1WtbcACsCduN22r4jup9ZcpTa8MX5ibAdV',ARTIST2='tz1STqFuyVsdEuv8Dja2aLw6CAzckTWwwfTR',MINE=[ARTIST,ARTIST2];
 const BURN='tz1burnburnburnburnburnburnburjAYjjX';
 const API='https://api.tzkt.io/v1';
 const V2='KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi',V3='KT1EfsNuqwLAWDd3o4pvfUx1CAh5GMdTrRvr';
 // Projets : contrat gentk, code générateur (identifie la série sans ambiguïté), date de publication.
 const P=[
+ // Cinq collections les plus récentes de la seconde adresse (tz1STq…wwfTR), avril-mai 2022.
+ {slug:'8what',t:'8what?',d:'2022-04-16',id:11182,c:V2,g:'ipfs://QmTvVbnpQFBycTy8mExbkVBtQnhUuRfr9dNsJurqDimo5x',cov:'ipfs://QmWeBqwLBeT6Dn9HkFyr6ASUNsymqyK9f7GVwzYdVLUodi',by:ARTIST2},
+ {slug:'deconstruction',t:'(de)construction',d:'2022-04-17',id:11366,c:V2,g:'ipfs://QmcVxVybn1n8vM1rWv87hq62yDW7YJ9hXJHibJBEaVodag',cov:'ipfs://QmYgVoTcWA6dJzpbVJiFfEtpHt5BzVd6nokTHka1acVU29',by:ARTIST2},
+ {slug:'fractura-libre',t:'Fractura Libre',d:'2022-05-05',id:12519,c:V2,g:'ipfs://QmTh8Pdqf5h65Ghuj37zntfaTDJ66Zexi4xH3ZnsuGfcyh',cov:'ipfs://QmfKMvKR61MbHufAkp9rKJwBupRPowUM6zD6Qbjbgq7UgB',by:ARTIST2},
+ {slug:'broken-abstractions',t:'Broken Abstractions',d:'2022-05-16',id:13022,c:V2,g:'ipfs://QmRRLBgjeEdk36G2xJY6zowzRefr8RtFCiXRNnXK6Dsi68',cov:'ipfs://QmSWNHuo97gbrVz3UfDJNv5QhanMotRTkVrhTS1P7dPH3V',by:ARTIST2},
+ {slug:'broken-abstractions-in-black',t:'Broken Abstractions in Black',d:'2022-05-17',id:13055,c:V2,g:'ipfs://Qmbqdtzwas7yRzd4UGf919tTQ39mk5yDShwW9xcq1TQbyj',cov:'ipfs://QmeKj1zafHsM2QPuyFhx34NJhUiMxkYtgoSN8XpnjybpPP',by:ARTIST2},
  {slug:'generative-composition',t:'Generative Composition',d:'2022-06-04',id:14179,c:V2,g:'ipfs://Qma9ZwGJF3HVoN8cX8Qy78siHeWUZ34h8CNvzFckA5BaV2',a:'generative-composition'},
  {slug:'human-nonsense-filter',t:'Human Nonsense Filter',d:'2022-07-01',id:15718,c:V2,g:'ipfs://QmUFcu7StRjiaEJpKW7uSy2CZb5KeR5pLFBxttWBabmTyT',a:'human-nonsense-filter'},
  {slug:'apartments',t:'Apartments',d:'2022-07-14',id:16417,c:V2,g:'ipfs://QmWZseuvzHfcUJBDvwgPgChZA61P62SZmggC9x1ocfnNud',a:'apartments'},
@@ -30,11 +36,11 @@ const hd=u=>{const c=cid(u);return c?'https://assets.objkt.media/file/assets-003
 const fallback=u=>{const c=cid(u);return c?'https://ipfs.io/ipfs/'+c:''};
 window.imgErr=(el)=>{const f=el.dataset.f;if(f&&el.src!==f){el.src=f;el.dataset.f=el.dataset.l||''}else if(el.dataset.l&&el.src.indexOf(el.dataset.l)<0){el.src=el.dataset.l}};
 const img=(u,local,alt,lazy=true)=>{const s=hd(u)||local;return `<img src="${esc(s)}" data-f="${esc(fallback(u)||local)}" data-l="${esc(local)}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
-const local=p=>'img/'+p.slug+'.webp';
+const local=p=>p.cov?'':'img/'+p.slug+'.webp';
 const get=async q=>{const r=await fetch(API+q);if(!r.ok)throw new Error('TzKT '+r.status);return r.json()};
-const covers={};
-const coversReady=get('/tokens?metadata.name.in='+encodeURIComponent(JSON.stringify(P.map(p=>p.t+' #1')))+'&select=contract.address,metadata.name,metadata.displayUri&limit=100')
- .then(rows=>{for(const r of rows){const p=P.find(p=>p.t+' #1'===r['metadata.name']&&p.c===r['contract.address']);if(p)covers[p.slug]=r['metadata.displayUri']}}).catch(()=>{});
+const covers=Object.fromEntries(P.filter(p=>p.cov).map(p=>[p.slug,p.cov]));
+const coversReady=get('/tokens?metadata.name.in='+encodeURIComponent(JSON.stringify(P.filter(p=>!p.cov).map(p=>p.t+' #1')))+'&select=contract.address,metadata.name,metadata.displayUri&limit=100')
+ .then(rows=>{for(const r of rows){const p=P.find(p=>!p.cov&&p.t+' #1'===r['metadata.name']&&p.c===r['contract.address']);if(p)covers[p.slug]=r['metadata.displayUri']}}).catch(()=>{});
 const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
 
 function home(){
@@ -47,7 +53,7 @@ function home(){
  </section>
  <section class="band"><div class="in intro">
   <h1>Olivier Mattia, œuvres génératives</h1>
-  <div><p class="lede"><strong>Douze collections publiées sur fxhash sous le nom 0xma</strong>, de juin 2022 à avril 2025. Collages, architectures et tissages écrits en code avec p5.js. Chaque collection est un programme qui produit une série d'exemplaires uniques ; ouvrez-en une pour voir chaque exemplaire et son propriétaire actuel.</p>
+  <div><p class="lede"><strong>${P.length} collections publiées sur fxhash</strong>, d'avril 2022 à avril 2025. Collages, architectures et tissages écrits en code avec p5.js. Chaque collection est un programme qui produit une série d'exemplaires uniques ; ouvrez-en une pour voir chaque exemplaire et son propriétaire actuel.</p>
   <div class="facts"><div><b>${P.length}</b><span>collections</span></div><div><b id="f-n">…</b><span>exemplaires en circulation</span></div><div><b id="f-o">…</b><span>collectionneurs</span></div></div></div>
  </div></section>`;
  const t=$('track');
@@ -75,7 +81,7 @@ async function project(p){
    <dl class="kv"><dt>Publication</dt><dd>${fmt(p.d)}</dd><dt>Projet fxhash</dt><dd>n° ${p.id}</dd><dt>Code</dt><dd>${p.chain?'stocké sur la blockchain Tezos':'IPFS'}</dd><dt>Exemplaires</dt><dd id="p-n">…</dd><dt>Collectionneurs</dt><dd id="p-o">…</dd></dl>
    <div id="p-top"></div>
    <p class="desc" id="p-desc"></p>
-   <p><a href="https://killedbyapixel.github.io/fxhashArchive/#/token/${esc(p.a)}">Voir le projet dans l'archive fxhash</a></p>
+   <p><a href="https://objkt.com/collections/fxhash/projects/${p.id}">Voir la collection sur objkt</a></p>
   </div></div>
   <h2 style="margin-top:48px">Exemplaires et propriétaires</h2>
   <div class="tools"><input id="q" type="search" placeholder="Rechercher un numéro ou un propriétaire" aria-label="Rechercher un numéro ou un propriétaire"><select id="sort" aria-label="Trier"><option value="n">Par numéro</option><option value="o">Par propriétaire</option></select></div>
@@ -98,12 +104,12 @@ async function project(p){
   drawIts();
  }catch(e){if(cur===p)$('st').textContent='Impossible de joindre TzKT pour le moment. Réessayez dans quelques minutes.'}
 }
-const who=o=>o.addr===ARTIST?'0xma (l\'artiste)':(o.alias||short(o.addr));
+const who=o=>MINE.includes(o.addr)?'0xma (l\'artiste)':(o.alias||short(o.addr));
 const filtered=()=>{const q=($('q')?.value||'').trim().toLowerCase().replace(/^#/,'');let l=list.filter(it=>!q||String(it.n)===q||it.addr.toLowerCase().includes(q)||it.alias.toLowerCase().includes(q));if($('sort')?.value==='o')l=[...l].sort((a,b)=>who(a).localeCompare(who(b))||a.n-b.n);return l};
 function drawIts(){
  const l=filtered();
  $('st').textContent=list.length?`${l.length} exemplaire${l.length>1?'s':''} affiché${l.length>1?'s':''} sur ${list.length}. Propriétaires lus en direct sur Tezos.`:'';
- $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img(it.disp||it.th,local(cur),'')}</div><b>#${it.n}</b><span class="own${it.addr===ARTIST?' me':''}">${esc(who(it))}</span></button>`).join('');
+ $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img(it.disp||it.th,local(cur),'')}</div><b>#${it.n}</b><span class="own${MINE.includes(it.addr)?' me':''}">${esc(who(it))}</span></button>`).join('');
  $('more').hidden=l.length<=shown;
 }
 
@@ -125,9 +131,9 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 
 function chrono(){
- const t0=parse('2022-05-01').getTime(),t1=parse('2025-06-01').getTime();
+ const t0=parse('2022-03-15').getTime(),t1=parse('2025-06-01').getTime();
  const pos=s=>((parse(s).getTime()-t0)/(t1-t0)*100).toFixed(2)+'%';
- app.innerHTML=`<section class="band"><div class="in"><h2>Chronologie</h2><p class="sub">Chaque vignette est placée à sa date réelle de publication : onze projets entre juin 2022 et décembre 2023, puis Wefts en avril 2025.</p>
+ app.innerHTML=`<section class="band"><div class="in"><h2>Chronologie</h2><p class="sub">Chaque vignette est placée à sa date réelle de publication : seize collections entre avril 2022 et décembre 2023, puis Wefts en avril 2025.</p>
  <div class="line"><div class="axis"></div>${['2023','2024','2025'].map(y=>`<span class="yr" style="left:${pos(y+'-01-01')}">${y}</span>`).join('')}${P.map(p=>`<span class="tick" style="left:${pos(p.d)}"></span><a class="dot" href="#/${p.slug}" style="left:${pos(p.d)}" aria-label="${esc(p.t)}, ${fmt(p.d)}">${img(covers[p.slug],local(p),'')}</a>`).join('')}</div>
  <div class="grid" style="margin-top:40px">${P.map(p=>`<a class="card" href="#/${p.slug}"><b>${esc(p.t)}</b><span>${fmt(p.d)}</span></a>`).join('')}</div></div></section>`;
 }
@@ -138,7 +144,8 @@ function about(){
  <ul class="links">
   <li><a href="https://objkt.com/users/${ARTIST}/created">Œuvres sur objkt</a><span>objkt.com</span></li>
   <li><a href="https://killedbyapixel.github.io/fxhashArchive/#/artist/${ARTIST}">Page artiste sur l'archive fxhash</a><span>killedbyapixel.github.io</span></li>
-  <li><a href="https://tzkt.io/${ARTIST}">Adresse Tezos sur TzKT</a><span>${short(ARTIST)}</span></li>
+  <li><a href="https://objkt.com/users/${ARTIST2}/created">Œuvres de 2022 sur objkt</a><span>objkt.com</span></li>
+  <li><a href="https://tzkt.io/${ARTIST}">Adresses Tezos sur TzKT</a><span>${short(ARTIST)}, ${short(ARTIST2)}</span></li>
   <li><a href="https://x.com/0xm4tt1a">Twitter / X</a><span>@0xm4tt1a</span></li>
  </ul></div></section>`;
 }

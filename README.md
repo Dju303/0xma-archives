@@ -1,6 +1,6 @@
 # 0xma, archives
 
-Site statique des œuvres génératives d'Olivier Mattia (0xma), publiées sur fxhash de 2022 à 2025.
+Site statique des œuvres génératives d'Olivier Mattia (0xma), publiées sur fxhash d’avril 2022 à avril 2025.
 
 - Les exemplaires et leurs propriétaires actuels sont lus en direct depuis l'API publique [TzKT](https://api.tzkt.io).
 - Les images HD viennent du CDN d'objkt (repli sur IPFS puis sur les vignettes de `img/`).
