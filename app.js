@@ -3,26 +3,27 @@ const ARTIST='tz1WtbcACsCduN22r4jup9ZcpTa8MX5ibAdV',ARTIST2='tz1STqFuyVsdEuv8Dja
 const BURN='tz1burnburnburnburnburnburnburjAYjjX';
 const API='https://api.tzkt.io/v1';
 const V2='KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi',V3='KT1EfsNuqwLAWDd3o4pvfUx1CAh5GMdTrRvr';
+// Visuels officiels de chaque projet (cov : aperçu choisi à la publication, th : sa vignette), relevés dans le catalogue fxhash.
 // Projets : contrat gentk, code générateur (identifie la série sans ambiguïté), date de publication.
 const P=[
  // Cinq collections les plus récentes de la seconde adresse (tz1STq…wwfTR), avril-mai 2022.
- {slug:'8what',t:'8what?',d:'2022-04-16',id:11182,c:V2,g:'ipfs://QmTvVbnpQFBycTy8mExbkVBtQnhUuRfr9dNsJurqDimo5x',cov:'ipfs://QmWeBqwLBeT6Dn9HkFyr6ASUNsymqyK9f7GVwzYdVLUodi',by:ARTIST2},
- {slug:'deconstruction',t:'(de)construction',d:'2022-04-17',id:11366,c:V2,g:'ipfs://QmcVxVybn1n8vM1rWv87hq62yDW7YJ9hXJHibJBEaVodag',cov:'ipfs://QmYgVoTcWA6dJzpbVJiFfEtpHt5BzVd6nokTHka1acVU29',by:ARTIST2},
- {slug:'fractura-libre',t:'Fractura Libre',d:'2022-05-05',id:12519,c:V2,g:'ipfs://QmTh8Pdqf5h65Ghuj37zntfaTDJ66Zexi4xH3ZnsuGfcyh',cov:'ipfs://QmfKMvKR61MbHufAkp9rKJwBupRPowUM6zD6Qbjbgq7UgB',by:ARTIST2},
- {slug:'broken-abstractions',t:'Broken Abstractions',d:'2022-05-16',id:13022,c:V2,g:'ipfs://QmRRLBgjeEdk36G2xJY6zowzRefr8RtFCiXRNnXK6Dsi68',cov:'ipfs://QmSWNHuo97gbrVz3UfDJNv5QhanMotRTkVrhTS1P7dPH3V',by:ARTIST2},
- {slug:'broken-abstractions-in-black',t:'Broken Abstractions in Black',d:'2022-05-17',id:13055,c:V2,g:'ipfs://Qmbqdtzwas7yRzd4UGf919tTQ39mk5yDShwW9xcq1TQbyj',cov:'ipfs://QmeKj1zafHsM2QPuyFhx34NJhUiMxkYtgoSN8XpnjybpPP',by:ARTIST2},
- {slug:'generative-composition',t:'Generative Composition',d:'2022-06-04',id:14179,c:V2,g:'ipfs://Qma9ZwGJF3HVoN8cX8Qy78siHeWUZ34h8CNvzFckA5BaV2',a:'generative-composition'},
- {slug:'human-nonsense-filter',t:'Human Nonsense Filter',d:'2022-07-01',id:15718,c:V2,g:'ipfs://QmUFcu7StRjiaEJpKW7uSy2CZb5KeR5pLFBxttWBabmTyT',a:'human-nonsense-filter'},
- {slug:'apartments',t:'Apartments',d:'2022-07-14',id:16417,c:V2,g:'ipfs://QmWZseuvzHfcUJBDvwgPgChZA61P62SZmggC9x1ocfnNud',a:'apartments'},
- {slug:'building-a-monument',t:'Building a Monument',d:'2022-07-24',id:16921,c:V2,g:'ipfs://QmSyCrmnQ1AUMKB1ybBXc2QU3vF2akFcvTiFR31rv9bAFH',a:'building-a-monument'},
- {slug:'un-bouquet-pour-papa',t:'Un bouquet pour Papa',d:'2022-09-15',id:19435,c:V2,g:'ipfs://QmQJ6ebEV15TZB6tgya6HAkBsQLx4NLEs9jhCnrZTuxEJa',a:'un-bouquet-pour-papa'},
- {slug:'vandal',t:'Vandal',d:'2022-10-30',id:20837,c:V2,g:'ipfs://QmUTqn53dWJbPUmrKUhBmQLb2SrWfdsLTdgvepGeYAoNdh',a:'vandal'},
- {slug:'fx-embroidery',t:'fx(embroidery)',d:'2022-11-17',id:21516,c:V2,g:'ipfs://QmcmfsnLPsPzs9wS4JUx3B4thzyCwCohUwyseuVnQuM4kZ',a:'fx(embroidery)'},
- {slug:'fragments-of-metropolis',t:'Fragments of Metropolis',d:'2023-01-19',id:23960,c:V2,g:'ipfs://QmS5SscU3DTptLdQYoEWmFftcSGxRBs9E2HViYANJr9rVB',a:'fragments-of-metropolis'},
- {slug:'deconstruction-ii',t:'(de)construction II',d:'2023-04-24',id:26841,c:V3,g:'ipfs://Qma4L7AZHfKnQ3BEsDgBpn2xDhzhcciG1JC4VqBzVseff3',a:'(de)construction-ii'},
- {slug:'map',t:'M.A.P.',d:'2023-09-20',id:28950,c:V3,g:'ipfs://QmQWAzBjbtACLw6HkcX8LX1bMxwknseEvnn64FfuoNYWYc',a:'m.a.p.'},
- {slug:'5-grid-compression',t:'5-grid Compression',d:'2023-12-04',id:29623,c:V3,g:'onchfs://bddee2269104a4e8a9e5416089818e35d876cc5c5fb3f45cd42352439ee80e12',a:'5-grid-compression',chain:1},
- {slug:'wefts',t:'Wefts',d:'2025-04-02',id:31667,c:V3,g:'onchfs://796a4ccb6da7e43685e8801fbd0d3b7520327bef9b4212cdbbd3582b1a3dbc56',a:'wefts',chain:1}
+ {slug:'8what',cov:'ipfs://QmQ5wE5bRdCLu55X14wyt7ihCgfMRWxUECpkzY5fK7V5it',th:'ipfs://QmTQrU9QGB7eXNJfQKwHzMu4prm9nX1CERRUTT9nJibaPQ',t:'8what?',d:'2022-04-16',id:11182,c:V2,g:'ipfs://QmTvVbnpQFBycTy8mExbkVBtQnhUuRfr9dNsJurqDimo5x',by:ARTIST2},
+ {slug:'deconstruction',cov:'ipfs://QmWfUTWxX7Pf19d7jKPz7FF2Y6YF82v6XC5htewWu9BiUJ',th:'ipfs://QmeuGHTX44sZ8ufZXkkmRzK58B1fx4y7ZWNAHFCJVzRGAK',t:'(de)construction',d:'2022-04-17',id:11366,c:V2,g:'ipfs://QmcVxVybn1n8vM1rWv87hq62yDW7YJ9hXJHibJBEaVodag',by:ARTIST2},
+ {slug:'fractura-libre',cov:'ipfs://QmNafZUF3CSz22vFEoYyBYQCUCiitaAv82oBouRX2jKxq9',th:'ipfs://QmQpVsZupJWx8YC3Z3RQLZjDT56bLdMemLiLVkenQ6esVN',t:'Fractura Libre',d:'2022-05-05',id:12519,c:V2,g:'ipfs://QmTh8Pdqf5h65Ghuj37zntfaTDJ66Zexi4xH3ZnsuGfcyh',by:ARTIST2},
+ {slug:'broken-abstractions',cov:'ipfs://QmbPxH9o7epN8BS5CUfDpHxkcfiMSuKCgdF2G9F3nNRHQs',th:'ipfs://QmSnAkYjAhFqvT1Xx741knXjRKoxS1pj6eXmkoSKGLkUdS',t:'Broken Abstractions',d:'2022-05-16',id:13022,c:V2,g:'ipfs://QmRRLBgjeEdk36G2xJY6zowzRefr8RtFCiXRNnXK6Dsi68',by:ARTIST2},
+ {slug:'broken-abstractions-in-black',cov:'ipfs://QmSYoZTCX6qH3B8xtuZMbpS9iqgLvmgwxffwSs5RezEKKV',th:'ipfs://QmdUqkSxoD3GKD358BtbZXm9gXc2HXcy3S6fy6JGxMRbsh',t:'Broken Abstractions in Black',d:'2022-05-17',id:13055,c:V2,g:'ipfs://Qmbqdtzwas7yRzd4UGf919tTQ39mk5yDShwW9xcq1TQbyj',by:ARTIST2},
+ {slug:'generative-composition',cov:'ipfs://QmUfNGvJzXx9n2yrrupssGwZuivyKaSKT7jPtqg41j4Ag2',th:'ipfs://QmSJJn7xrUvk9TnxjQ37jw8Cs7piphmrVJDB4GVsAxvzLL',t:'Generative Composition',d:'2022-06-04',id:14179,c:V2,g:'ipfs://Qma9ZwGJF3HVoN8cX8Qy78siHeWUZ34h8CNvzFckA5BaV2',a:'generative-composition'},
+ {slug:'human-nonsense-filter',cov:'ipfs://QmZZtwC4ZvQh68SRz1dCE41V2s3vmg9VeosAxsHoNdk7qp',th:'ipfs://QmWj9MsBGx4HYdHa8d6J8akj4BsukAhdNBTdpKb7sx2Yqy',t:'Human Nonsense Filter',d:'2022-07-01',id:15718,c:V2,g:'ipfs://QmUFcu7StRjiaEJpKW7uSy2CZb5KeR5pLFBxttWBabmTyT',a:'human-nonsense-filter'},
+ {slug:'apartments',cov:'ipfs://Qmc6HmK7aQkrEg12xBGjTEt2DSN5urWSHnWcHYhUdYzDBD',th:'ipfs://QmbQmWb31yTFr8KgMdaobkDDUkUhTqSwfKdi1PUfaAxDwF',t:'Apartments',d:'2022-07-14',id:16417,c:V2,g:'ipfs://QmWZseuvzHfcUJBDvwgPgChZA61P62SZmggC9x1ocfnNud',a:'apartments'},
+ {slug:'building-a-monument',cov:'ipfs://QmZRyJJuymYvbpZ8WxgJjoXKG2N9tQa3oVceHpTD4wQYQa',th:'ipfs://QmWua3su1VUKuGL7yBNxUQwzzhVDFbbxsXmXhWQy8j8iyA',t:'Building a Monument',d:'2022-07-24',id:16921,c:V2,g:'ipfs://QmSyCrmnQ1AUMKB1ybBXc2QU3vF2akFcvTiFR31rv9bAFH',a:'building-a-monument'},
+ {slug:'un-bouquet-pour-papa',cov:'ipfs://QmcsXSqmPnyGDZfBp6hCMsERZAQrUqjL8nuecwLSpRa7yF',th:'ipfs://QmXVBhHxNvBbK3VQXnVraPd2HRr75oTpdjwKAVgTczUTp4',t:'Un bouquet pour Papa',d:'2022-09-15',id:19435,c:V2,g:'ipfs://QmQJ6ebEV15TZB6tgya6HAkBsQLx4NLEs9jhCnrZTuxEJa',a:'un-bouquet-pour-papa'},
+ {slug:'vandal',cov:'ipfs://QmR2FMJacF35s5y5PgaLSx5Q6MEkBRmroYA8939XSGsCLt',th:'ipfs://QmdFJ4skDjSyvMRCN2TvMPe2wafgT8mP1NKLTkdhTShZop',t:'Vandal',d:'2022-10-30',id:20837,c:V2,g:'ipfs://QmUTqn53dWJbPUmrKUhBmQLb2SrWfdsLTdgvepGeYAoNdh',a:'vandal'},
+ {slug:'fx-embroidery',cov:'ipfs://QmdbxmrnQJjGssm8MC5C64N1fuf4S6xfjxtiknfLYey7wG',th:'ipfs://QmSXLzLtDvLC2NuSm9joRbLjsWRmF1W7dB33o8w41gupE3',t:'fx(embroidery)',d:'2022-11-17',id:21516,c:V2,g:'ipfs://QmcmfsnLPsPzs9wS4JUx3B4thzyCwCohUwyseuVnQuM4kZ',a:'fx(embroidery)'},
+ {slug:'fragments-of-metropolis',cov:'ipfs://QmWq7CmS8cS8r5obWhoQELSwFHMDPsj5XoKBgJtdfr7iCM',th:'ipfs://QmRWSgZWdzuc7PGc922XP8kwKNXtb8wu2VUxqG2WfJ8jhE',t:'Fragments of Metropolis',d:'2023-01-19',id:23960,c:V2,g:'ipfs://QmS5SscU3DTptLdQYoEWmFftcSGxRBs9E2HViYANJr9rVB',a:'fragments-of-metropolis'},
+ {slug:'deconstruction-ii',cov:'ipfs://QmecrMzogs4iseRRWWKVdzwNsGR1swhYvGS6QKUsUWySTX',th:'ipfs://QmQtewPiJ5rfgXEcNVwE62q4t49isXEEuNtzbuqsrjCXTo',t:'(de)construction II',d:'2023-04-24',id:26841,c:V3,g:'ipfs://Qma4L7AZHfKnQ3BEsDgBpn2xDhzhcciG1JC4VqBzVseff3',a:'(de)construction-ii'},
+ {slug:'map',cov:'ipfs://QmYEkJfP8tnaxSXkbTqEsbev13WVepvdTkBB84q3GjTG2x',th:'ipfs://Qmd71LoTXJ64LTcfjjbRgyKWtMQqvwYB6j65EPbEnjY4H1',t:'M.A.P.',d:'2023-09-20',id:28950,c:V3,g:'ipfs://QmQWAzBjbtACLw6HkcX8LX1bMxwknseEvnn64FfuoNYWYc',a:'m.a.p.'},
+ {slug:'5-grid-compression',cov:'ipfs://QmQ8YnwHkwb8Tdyct6u2xb7VQsUMiBD21b5jSv8mgVuiDW',th:'ipfs://QmZUHR8LTwUKPNXQZkWsU6ot5n1GL7EGLsRDxSma3eEkVA',t:'5-grid Compression',d:'2023-12-04',id:29623,c:V3,g:'onchfs://bddee2269104a4e8a9e5416089818e35d876cc5c5fb3f45cd42352439ee80e12',a:'5-grid-compression',chain:1},
+ {slug:'wefts',cov:'ipfs://QmPFU4Ndf6d4CU5UYjD2kkvQpscg4YtccqvdpAAVvRDcgA',th:'ipfs://Qme4wGVwgiLSg9bdccHgp3hRs7DG8jsxDG356FfkTHoXRi',t:'Wefts',d:'2025-04-02',id:31667,c:V3,g:'onchfs://796a4ccb6da7e43685e8801fbd0d3b7520327bef9b4212cdbbd3582b1a3dbc56',a:'wefts',chain:1}
 ];
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -31,20 +32,16 @@ const parse=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Da
 const fmt=s=>parse(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const short=a=>a.slice(0,6)+'…'+a.slice(-4);
 const cid=u=>typeof u==='string'&&u.startsWith('ipfs://')?u.slice(7).split('?')[0]:null;
-// Images HD servies par le CDN d'objkt ; repli sur une passerelle IPFS puis sur la vignette locale.
+// Images servies par le CDN d'objkt. Chaque image a une liste de sources de secours, essayées dans l'ordre si la précédente échoue.
 const hd=u=>{const c=cid(u);return c?'https://assets.objkt.media/file/assets-003/'+c+'/artifact':''};
-const fallback=u=>{const c=cid(u);return c?'https://ipfs.io/ipfs/'+c:''};
-window.imgErr=(el)=>{const f=el.dataset.f;if(f&&el.src!==f){el.src=f;el.dataset.f=el.dataset.l||''}else if(el.dataset.l&&el.src.indexOf(el.dataset.l)<0){el.src=el.dataset.l}};
-const img=(u,local,alt,lazy=true)=>{const s=hd(u)||local;return `<img src="${esc(s)}" data-f="${esc(fallback(u)||local)}" data-l="${esc(local)}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
-const local=p=>p.cov?'':'img/'+p.slug+'.webp';
-const get=async q=>{const r=await fetch(API+q);if(!r.ok)throw new Error('TzKT '+r.status);return r.json()};
-const covers=Object.fromEntries(P.filter(p=>p.cov).map(p=>[p.slug,p.cov]));
-const coversReady=get('/tokens?metadata.name.in='+encodeURIComponent(JSON.stringify(P.filter(p=>!p.cov).map(p=>p.t+' #1')))+'&select=contract.address,metadata.name,metadata.displayUri&limit=100')
- .then(rows=>{for(const r of rows){const p=P.find(p=>!p.cov&&p.t+' #1'===r['metadata.name']&&p.c===r['contract.address']);if(p)covers[p.slug]=r['metadata.displayUri']}}).catch(()=>{});
+window.imgErr=(el)=>{const l=(el.dataset.alt||'').split('|').filter(Boolean);if(!l.length){el.classList.add('missing');return}el.dataset.alt=l.slice(1).join('|');el.src=l[0]};
+const img=(srcs,alt,lazy=true)=>{const l=srcs.filter(Boolean);return `<img src="${esc(l[0]||'')}" data-alt="${esc(l.slice(1).join('|'))}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
+const local=p=>p.a?'img/'+p.slug+'.webp':'';
+const cover=(p,alt,lazy)=>img([hd(p.cov),hd(p.th),local(p)],alt,lazy);
 const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
 
 function home(){
- const panel=(p,i)=>`<a class="panel" href="#/${p.slug}" aria-label="${esc(p.t)}, ${p.d.slice(0,4)}">${img(covers[p.slug],local(p),p.t,i>3)}<span class="cap"><b>${esc(p.t)}</b><span>${p.d.slice(0,4)}</span></span></a>`;
+ const panel=(p,i)=>`<a class="panel" href="#/${p.slug}" aria-label="${esc(p.t)}, ${p.d.slice(0,4)}">${cover(p,p.t,i>3)}<span class="cap"><b>${esc(p.t)}</b><span>${p.d.slice(0,4)}</span></span></a>`;
  app.innerHTML=`
  <section class="strip" aria-label="Collections">
   <div class="track" id="track" tabindex="0">${P.map(panel).join('')}</div>
@@ -76,7 +73,7 @@ async function project(p){
  cur=p;shown=48;list=[];
  app.innerHTML=`<section class="band"><div class="in">
   <a class="back" href="#/">‹ Toutes les œuvres</a>
-  <div class="proj"><div class="cover">${img(covers[p.slug],local(p),p.t,false)}</div>
+  <div class="proj"><div class="cover">${cover(p,p.t,false)}</div>
   <div><h1>${esc(p.t)}</h1>
    <dl class="kv"><dt>Publication</dt><dd>${fmt(p.d)}</dd><dt>Projet fxhash</dt><dd>n° ${p.id}</dd><dt>Code</dt><dd>${p.chain?'stocké sur la blockchain Tezos':'IPFS'}</dd><dt>Exemplaires</dt><dd id="p-n">…</dd><dt>Collectionneurs</dt><dd id="p-o">…</dd></dl>
    <div id="p-top"></div>
@@ -109,14 +106,14 @@ const filtered=()=>{const q=($('q')?.value||'').trim().toLowerCase().replace(/^#
 function drawIts(){
  const l=filtered();
  $('st').textContent=list.length?`${l.length} exemplaire${l.length>1?'s':''} affiché${l.length>1?'s':''} sur ${list.length}. Propriétaires lus en direct sur Tezos.`:'';
- $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img(it.disp||it.th,local(cur),'')}</div><b>#${it.n}</b><span class="own${MINE.includes(it.addr)?' me':''}">${esc(who(it))}</span></button>`).join('');
+ $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img([hd(it.th),hd(it.disp)],'')}</div><b>#${it.n}</b><span class="own${MINE.includes(it.addr)?' me':''}">${esc(who(it))}</span></button>`).join('');
  $('more').hidden=l.length<=shown;
 }
 
 const dlg=$('dlg');let at=-1;
 function openIt(k){
  const l=filtered();at=l.findIndex(it=>it.id===k);if(at<0)return;const it=l[at];
- const im=$('dlg-img');im.src=hd(it.disp)||local(cur);im.dataset.f=fallback(it.disp);im.dataset.l=local(cur);im.onerror=()=>imgErr(im);im.alt=it.name;
+ const im=$('dlg-img');im.classList.remove('missing');im.dataset.alt=hd(it.th);im.onerror=()=>imgErr(im);im.src=hd(it.disp)||hd(it.th);im.alt=it.name;
  $('dlg-t').textContent=it.name;
  $('dlg-dl').innerHTML=[['Propriétaire',`<a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`],['Adresse',esc(it.addr)],['Depuis',it.since?esc(fmt(it.since)):'—'],['Jeton',esc(cur.c===V2?'gentk v2':'gentk v3')+' n° '+esc(it.id)]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  $('dlg-a').href=`https://objkt.com/tokens/${cur.c}/${encodeURIComponent(it.id)}`;
@@ -134,7 +131,7 @@ function chrono(){
  const t0=parse('2022-03-15').getTime(),t1=parse('2025-06-01').getTime();
  const pos=s=>((parse(s).getTime()-t0)/(t1-t0)*100).toFixed(2)+'%';
  app.innerHTML=`<section class="band"><div class="in"><h2>Chronologie</h2><p class="sub">Chaque vignette est placée à sa date réelle de publication : seize collections entre avril 2022 et décembre 2023, puis Wefts en avril 2025.</p>
- <div class="line"><div class="axis"></div>${['2023','2024','2025'].map(y=>`<span class="yr" style="left:${pos(y+'-01-01')}">${y}</span>`).join('')}${P.map(p=>`<span class="tick" style="left:${pos(p.d)}"></span><a class="dot" href="#/${p.slug}" style="left:${pos(p.d)}" aria-label="${esc(p.t)}, ${fmt(p.d)}">${img(covers[p.slug],local(p),'')}</a>`).join('')}</div>
+ <div class="line"><div class="axis"></div>${['2023','2024','2025'].map(y=>`<span class="yr" style="left:${pos(y+'-01-01')}">${y}</span>`).join('')}${P.map(p=>`<span class="tick" style="left:${pos(p.d)}"></span><a class="dot" href="#/${p.slug}" style="left:${pos(p.d)}" aria-label="${esc(p.t)}, ${fmt(p.d)}">${cover(p,'')}</a>`).join('')}</div>
  <div class="grid" style="margin-top:40px">${P.map(p=>`<a class="card" href="#/${p.slug}"><b>${esc(p.t)}</b><span>${fmt(p.d)}</span></a>`).join('')}</div></div></section>`;
 }
 function about(){
@@ -152,7 +149,6 @@ function about(){
 
 async function route(){
  const h=location.hash.replace(/^#\/?/,'');
- await Promise.race([coversReady,new Promise(r=>setTimeout(r,1500))]);
  if(dlg.open)dlg.close();
  const p=P.find(p=>p.slug===h);
  if(p)project(p);else if(h==='chronologie')chrono();else if(h==='a-propos')about();else home();

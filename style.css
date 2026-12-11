@@ -108,3 +108,4 @@ dialog::backdrop{background:rgba(10,10,10,.75)}
 @media(hover:none){.cap{opacity:1;transform:none}}
 @media(max-width:700px){.strip{height:auto;max-height:none}.track{flex-direction:column;overflow:visible}.panel{height:auto}.panel img{width:100%;height:auto}.giant{display:none}.hint{display:none}}
 @media(prefers-reduced-motion:reduce){.panel img,.cap{transition:none}.panel:hover img{transform:none}}
+img.missing{visibility:hidden}
