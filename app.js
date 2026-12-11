@@ -37,6 +37,7 @@ const hd=u=>{const c=cid(u);return c?'https://assets.objkt.media/file/assets-003
 window.imgErr=(el)=>{const l=(el.dataset.alt||'').split('|').filter(Boolean);if(!l.length){el.classList.add('missing');return}el.dataset.alt=l.slice(1).join('|');el.src=l[0]};
 const img=(srcs,alt,lazy=true)=>{const l=srcs.filter(Boolean);return `<img src="${esc(l[0]||'')}" data-alt="${esc(l.slice(1).join('|'))}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
 const local=p=>p.a?'img/'+p.slug+'.webp':'';
+const get=async q=>{const r=await fetch(API+q);if(!r.ok)throw new Error('TzKT '+r.status);return r.json()};
 const cover=(p,alt,lazy)=>img([hd(p.cov),hd(p.th),local(p)],alt,lazy);
 const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
 
