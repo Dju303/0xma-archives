@@ -1,0 +1,29 @@
+name: Images hébergées sur le site
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/fetch-images.mjs, .github/workflows/images.yml, app.js]
+  schedule:
+    - cron: '17 4 * * 1'   # chaque lundi, pour les nouveaux exemplaires d'une édition ouverte
+permissions:
+  contents: write
+concurrency: images
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save sharp@0.33
+      - run: node scripts/fetch-images.mjs
+      - name: Enregistrer les images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add covers thumbs
+          git diff --cached --quiet && exit 0
+          git commit -m "Images : aperçus et couvertures hébergés sur le site"
+          git push

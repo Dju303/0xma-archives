@@ -39,12 +39,14 @@ const ipfs=u=>{const c=cid(u);return c?'https://ipfs.raribleuserdata.com/ipfs/'+
 // Une source qui ne répond pas du tout ne déclenche jamais d'erreur : après 6 s sans image, on passe à la suivante.
 const born=new WeakMap();
 setInterval(()=>{const now=Date.now();for(const el of document.querySelectorAll('img[data-alt]')){if(!el.dataset.alt||(el.complete&&el.naturalWidth))continue;const t=born.get(el);if(!t||t.src!==el.src){born.set(el,{src:el.src,at:now});continue}if(now-t.at>6000)imgErr(el)}},1500);
+// Aperçus hébergés sur le site lui-même (voir scripts/fetch-images.mjs) : passent les VPN qui bloquent IPFS ou objkt.
+const own=it=>'thumbs/'+cur.c+'/'+it.id+'.webp';
 window.imgErr=(el)=>{const l=(el.dataset.alt||'').split('|').filter(Boolean);if(!l.length){el.classList.add('missing');return}el.dataset.alt=l.slice(1).join('|');el.src=l[0]};
 // Pas de loading="lazy" : certains navigateurs intégrés (Android) ne chargent jamais ces images.
 const img=(srcs,alt,lazy=false)=>{const l=srcs.filter(Boolean);return `<img src="${esc(l[0]||'')}" data-alt="${esc(l.slice(1).join('|'))}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
 const local=p=>p.a?'img/'+p.slug+'.webp':'';
 const get=async q=>{const r=await fetch(API+q);if(!r.ok)throw new Error('TzKT '+r.status);return r.json()};
-const cover=(p,alt,lazy)=>img([ipfs(p.cov),hd(p.cov),ipfs(p.th),hd(p.th),local(p)],alt,lazy);
+const cover=(p,alt,lazy)=>img(['covers/'+p.slug+'.webp',ipfs(p.cov),hd(p.cov),ipfs(p.th),hd(p.th),local(p)],alt,lazy);
 const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
 
 function home(){
@@ -113,14 +115,16 @@ const filtered=()=>{const q=($('q')?.value||'').trim().toLowerCase().replace(/^#
 function drawIts(){
  const l=filtered();
  $('st').textContent=list.length?`${l.length} exemplaire${l.length>1?'s':''} affiché${l.length>1?'s':''} sur ${list.length}. Propriétaires lus en direct sur Tezos.`:'';
- $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img([ipfs(it.th),hd(it.th),ipfs(it.disp),hd(it.disp)],'')}</div><b>#${it.n}</b><span class="own${MINE.includes(it.addr)?' me':''}">${esc(who(it))}</span></button>`).join('');
+ $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img([own(it),ipfs(it.th),hd(it.th),ipfs(it.disp),hd(it.disp)],'')}</div><b>#${it.n}</b><span class="own${MINE.includes(it.addr)?' me':''}">${esc(who(it))}</span></button>`).join('');
  $('more').hidden=l.length<=shown;
 }
 
 const dlg=$('dlg');let at=-1;
 function openIt(k){
  const l=filtered();at=l.findIndex(it=>it.id===k);if(at<0)return;const it=l[at];
- const im=$('dlg-img');im.classList.remove('missing');const srcs=[ipfs(it.disp),hd(it.disp),ipfs(it.th),hd(it.th)].filter(Boolean);im.dataset.alt=srcs.slice(1).join('|');im.onerror=()=>imgErr(im);im.src=srcs[0]||'';im.alt=it.name;
+ const im=$('dlg-img');im.classList.remove('missing');im.dataset.alt=[ipfs(it.th),hd(it.th)].filter(Boolean).join('|');im.onerror=()=>imgErr(im);im.src=own(it);
+ // Aperçu hébergé affiché tout de suite, remplacé par l'image en grand dès qu'IPFS ou objkt la livre.
+ for(const u of [ipfs(it.disp),hd(it.disp)].filter(Boolean)){const big=new Image();big.onload=()=>{if($('dlg-t').dataset.k===String(it.id)&&!im.dataset.big){im.dataset.big=1;im.src=u}};big.src=u}im.alt=it.name;
  $('dlg-t').textContent=it.name;
  $('dlg-dl').innerHTML=[['Propriétaire',`<a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`],['Adresse',esc(it.addr)],['Depuis',it.since?esc(fmt(it.since)):'—'],['Jeton',esc(cur.c===V2?'gentk v2':'gentk v3')+' n° '+esc(it.id)]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  $('dlg-a').href=`https://objkt.com/tokens/${cur.c}/${encodeURIComponent(it.id)}`;
