@@ -34,11 +34,13 @@ const short=a=>a.slice(0,6)+'…'+a.slice(-4);
 const cid=u=>typeof u==='string'&&u.startsWith('ipfs://')?u.slice(7).split('?')[0]:null;
 // Images servies par le CDN d'objkt. Chaque image a une liste de sources de secours, essayées dans l'ordre si la précédente échoue.
 const hd=u=>{const c=cid(u);return c?'https://assets.objkt.media/file/assets-003/'+c+'/artifact':''};
+// Passerelle IPFS publique qui répond aux navigateurs sans page de vérification (ipfs.io et dweb.link en affichent une).
+const ipfs=u=>{const c=cid(u);return c?'https://ipfs.raribleuserdata.com/ipfs/'+c:''};
 window.imgErr=(el)=>{const l=(el.dataset.alt||'').split('|').filter(Boolean);if(!l.length){el.classList.add('missing');return}el.dataset.alt=l.slice(1).join('|');el.src=l[0]};
 const img=(srcs,alt,lazy=true)=>{const l=srcs.filter(Boolean);return `<img src="${esc(l[0]||'')}" data-alt="${esc(l.slice(1).join('|'))}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
 const local=p=>p.a?'img/'+p.slug+'.webp':'';
 const get=async q=>{const r=await fetch(API+q);if(!r.ok)throw new Error('TzKT '+r.status);return r.json()};
-const cover=(p,alt,lazy)=>img([hd(p.cov),hd(p.th),local(p)],alt,lazy);
+const cover=(p,alt,lazy)=>img([ipfs(p.cov),hd(p.cov),ipfs(p.th),hd(p.th),local(p)],alt,lazy);
 const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
 
 function home(){
@@ -107,14 +109,14 @@ const filtered=()=>{const q=($('q')?.value||'').trim().toLowerCase().replace(/^#
 function drawIts(){
  const l=filtered();
  $('st').textContent=list.length?`${l.length} exemplaire${l.length>1?'s':''} affiché${l.length>1?'s':''} sur ${list.length}. Propriétaires lus en direct sur Tezos.`:'';
- $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img([hd(it.th),hd(it.disp)],'')}</div><b>#${it.n}</b><span class="own${MINE.includes(it.addr)?' me':''}">${esc(who(it))}</span></button>`).join('');
+ $('its').innerHTML=l.slice(0,shown).map(it=>`<button class="card it" type="button" data-k="${esc(it.id)}"><div class="ph">${img([ipfs(it.th),hd(it.th),ipfs(it.disp),hd(it.disp)],'')}</div><b>#${it.n}</b><span class="own${MINE.includes(it.addr)?' me':''}">${esc(who(it))}</span></button>`).join('');
  $('more').hidden=l.length<=shown;
 }
 
 const dlg=$('dlg');let at=-1;
 function openIt(k){
  const l=filtered();at=l.findIndex(it=>it.id===k);if(at<0)return;const it=l[at];
- const im=$('dlg-img');im.classList.remove('missing');im.dataset.alt=hd(it.th);im.onerror=()=>imgErr(im);im.src=hd(it.disp)||hd(it.th);im.alt=it.name;
+ const im=$('dlg-img');im.classList.remove('missing');const srcs=[ipfs(it.disp),hd(it.disp),ipfs(it.th),hd(it.th)].filter(Boolean);im.dataset.alt=srcs.slice(1).join('|');im.onerror=()=>imgErr(im);im.src=srcs[0]||'';im.alt=it.name;
  $('dlg-t').textContent=it.name;
  $('dlg-dl').innerHTML=[['Propriétaire',`<a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`],['Adresse',esc(it.addr)],['Depuis',it.since?esc(fmt(it.since)):'—'],['Jeton',esc(cur.c===V2?'gentk v2':'gentk v3')+' n° '+esc(it.id)]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  $('dlg-a').href=`https://objkt.com/tokens/${cur.c}/${encodeURIComponent(it.id)}`;
