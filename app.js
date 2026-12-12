@@ -36,6 +36,9 @@ const cid=u=>typeof u==='string'&&u.startsWith('ipfs://')?u.slice(7).split('?')[
 const hd=u=>{const c=cid(u);return c?'https://assets.objkt.media/file/assets-003/'+c+'/artifact':''};
 // Passerelle IPFS publique qui répond aux navigateurs sans page de vérification (ipfs.io et dweb.link en affichent une).
 const ipfs=u=>{const c=cid(u);return c?'https://ipfs.raribleuserdata.com/ipfs/'+c:''};
+// Une source qui ne répond pas du tout ne déclenche jamais d'erreur : après 6 s sans image, on passe à la suivante.
+const born=new WeakMap();
+setInterval(()=>{const now=Date.now();for(const el of document.querySelectorAll('img[data-alt]')){if(!el.dataset.alt||(el.complete&&el.naturalWidth))continue;const t=born.get(el);if(!t||t.src!==el.src){born.set(el,{src:el.src,at:now});continue}if(now-t.at>6000)imgErr(el)}},1500);
 window.imgErr=(el)=>{const l=(el.dataset.alt||'').split('|').filter(Boolean);if(!l.length){el.classList.add('missing');return}el.dataset.alt=l.slice(1).join('|');el.src=l[0]};
 // Pas de loading="lazy" : certains navigateurs intégrés (Android) ne chargent jamais ces images.
 const img=(srcs,alt,lazy=false)=>{const l=srcs.filter(Boolean);return `<img src="${esc(l[0]||'')}" data-alt="${esc(l.slice(1).join('|'))}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
