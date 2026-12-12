@@ -92,39 +92,49 @@ let vw=null;
 async function viewer(p){
  cur=p;
  app.innerHTML=`<section class="viewer" aria-label="${esc(p.t)}, visionneuse">
-  <div class="stage"><img id="v-img" alt=""></div>
-  <button class="zone prev" id="v-prev" type="button" aria-label="Exemplaire précédent"></button>
-  <button class="zone next" id="v-next" type="button" aria-label="Exemplaire suivant"></button>
+  <div class="stage" id="v-stage"></div>
+  <button class="hit" id="v-hit" type="button" aria-label="Exemplaire suivant"></button>
   <div class="meta"><span id="v-who"></span><span id="v-n" aria-live="polite"></span></div>
-  <p class="tap" id="v-tap">Touchez l'image pour passer à l'exemplaire suivant</p>
+  <p class="tap" id="v-tap">Touchez l'écran pour poser l'exemplaire suivant</p>
   <div class="foot"><h1>${esc(p.t)}</h1><a class="all" href="#/${p.slug}/tout">Voir la collection complète ›</a></div>
  </section>`;
  const v=vw={p,i:-1,list:[]};
- const im=$('v-img');
- const show=i=>{
-  const n=v.list.length;v.i=((i+1)%(n+1)+(n+1))%(n+1)-1; // -1 = aperçu officiel, puis chaque exemplaire
-  delete im.dataset.big;im.classList.remove('missing');
-  if(v.i<0){im.dataset.alt=[ipfs(p.cov),hd(p.cov),ipfs(p.th),hd(p.th)].filter(Boolean).join('|');im.onerror=()=>imgErr(im);im.src='covers/'+p.slug+'.webp';im.alt=p.t;
-   $('v-who').textContent='Aperçu de la collection';$('v-n').textContent=n?n+' exemplaires':'';return}
-  const it=v.list[v.i],key=it.id;
-  im.dataset.alt=[ipfs(it.th),hd(it.th)].filter(Boolean).join('|');im.onerror=()=>imgErr(im);im.src=own(it);im.alt=it.name;
-  for(const u of [ipfs(it.disp),hd(it.disp)].filter(Boolean)){const big=new Image();big.onload=()=>{if(vw===v&&v.list[v.i]?.id===key&&!im.dataset.big){im.dataset.big=1;im.src=u}};big.src=u}
-  const nx=v.list[v.i+1];if(nx){const pre=new Image();pre.src=own(nx)}
-  $('v-who').innerHTML=`#${it.n} · <a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`;
-  $('v-n').textContent=(v.i+1)+' / '+n;
+ const stage=$('v-stage'),sec=app.querySelector('.viewer');
+ // Pose une image centrée sur (x,y), en coordonnées de la visionneuse, sans la laisser déborder.
+ const place=(x,y)=>{
+  const n=v.list.length,it=v.i<0?null:v.list[v.i],key=it?it.id:'cover';
+  const im=new Image();im.className='piece';im.onerror=()=>imgErr(im);
+  if(it){im.dataset.alt=[ipfs(it.th),hd(it.th)].filter(Boolean).join('|');im.src=own(it);im.alt=it.name}
+  else{im.dataset.alt=[ipfs(p.cov),hd(p.cov),ipfs(p.th),hd(p.th)].filter(Boolean).join('|');im.src='covers/'+p.slug+'.webp';im.alt=p.t}
+  const W=sec.clientWidth,H=sec.clientHeight,h=Math.min(H*.62,W*.9*4/3),w=h*3/4;
+  im.style.width=w+'px';im.style.height=h+'px';
+  im.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';
+  im.style.top=Math.max(8,Math.min(H-h-8,y-h/2))+'px';
+  stage.appendChild(im);
+  while(stage.children.length>8)stage.firstElementChild.remove();
+  if(it){
+   for(const u of [ipfs(it.disp),hd(it.disp)].filter(Boolean)){const big=new Image();big.onload=()=>{if(im.isConnected&&!im.dataset.big){im.dataset.big=1;im.dataset.alt='';im.src=u}};big.src=u}
+   const nx=v.list[v.i+1];if(nx){const pre=new Image();pre.src=own(nx)}
+   $('v-who').innerHTML=`#${it.n} · <a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`;
+   $('v-n').textContent=(v.i+1)+' / '+n;
+  }else{$('v-who').textContent='Aperçu de la collection';$('v-n').textContent=n?n+' exemplaires':''}
  };
- const step=d=>{if(vw!==v)return;$('v-tap').classList.add('gone');show(v.i+d)};
- $('v-prev').addEventListener('click',()=>step(-1));
- $('v-next').addEventListener('click',()=>step(1));
+ const next=(x,y)=>{if(vw!==v)return;$('v-tap').classList.add('gone');const n=v.list.length;v.i=v.i+1>=n?-1:v.i+1;place(x,y)};
+ const back=()=>{if(vw!==v||stage.children.length<2)return;stage.lastElementChild.remove();const n=v.list.length;v.i=v.i-1<-1?n-1:v.i-1;
+  const it=v.list[v.i];if(it){$('v-who').innerHTML=`#${it.n} · <a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`;$('v-n').textContent=(v.i+1)+' / '+n}else{$('v-who').textContent='Aperçu de la collection';$('v-n').textContent=n?n+' exemplaires':''}};
+ v.next=next;v.back=back;
+ $('v-hit').addEventListener('click',e=>{const r=sec.getBoundingClientRect();
+  if(e.detail===0)next(r.width*(.25+Math.random()*.5),r.height*(.3+Math.random()*.35)); // clavier : position au hasard
+  else next(e.clientX-r.left,e.clientY-r.top)});
  let x0=null;
- const sec=app.querySelector('.viewer');
  sec.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
- sec.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){e.preventDefault();step(dx<0?1:-1)}});
- show(-1);
- try{const got=await load(p);if(vw!==v)return;v.list=got.list;show(v.i)}
+ sec.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx>60){e.preventDefault();back()}});
+ const centre=()=>place(sec.clientWidth/2,sec.clientHeight*.45);
+ centre();
+ try{const got=await load(p);if(vw!==v)return;v.list=got.list;if(v.i<0&&stage.children.length===1)$('v-n').textContent=v.list.length+' exemplaires'}
  catch(e){if(vw===v)$('v-n').textContent='Propriétaires indisponibles pour le moment'}
 }
-addEventListener('keydown',e=>{if(!vw||!document.contains($('v-img'))||dlg.open)return;if(e.key==='ArrowRight'){e.preventDefault();$('v-next').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('v-prev').click()}});
+addEventListener('keydown',e=>{if(!vw||!document.contains($('v-stage'))||dlg.open)return;if(e.key==='ArrowRight'){e.preventDefault();$('v-hit').click()}else if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();vw.back()}});
 async function project(p){
  cur=p;shown=48;list=[];
  app.innerHTML=`<section class="band"><div class="in">
