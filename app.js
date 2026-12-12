@@ -100,16 +100,15 @@ async function viewer(p){
  </section>`;
  const v=vw={p,i:-1,list:[]};
  const stage=$('v-stage'),sec=app.querySelector('.viewer');
- // Pose une image centrée sur (x,y), en coordonnées de la visionneuse, sans la laisser déborder.
+ // Pose une image centrée sur (x,y), en coordonnées de la visionneuse.
  const place=(x,y)=>{
   const n=v.list.length,it=v.i<0?null:v.list[v.i],key=it?it.id:'cover';
   const im=new Image();im.className='piece';im.onerror=()=>imgErr(im);
   if(it){im.dataset.alt=[ipfs(it.th),hd(it.th)].filter(Boolean).join('|');im.src=own(it);im.alt=it.name}
   else{im.dataset.alt=[ipfs(p.cov),hd(p.cov),ipfs(p.th),hd(p.th)].filter(Boolean).join('|');im.src='covers/'+p.slug+'.webp';im.alt=p.t}
-  const W=sec.clientWidth,H=sec.clientHeight,h=Math.min(H*.62,W*.9*4/3),w=h*3/4;
+  const W=sec.clientWidth,H=sec.clientHeight,h=Math.min(H*.56,W*.68*4/3),w=h*3/4;
   im.style.width=w+'px';im.style.height=h+'px';
-  im.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';
-  im.style.top=Math.max(8,Math.min(H-h-8,y-h/2))+'px';
+  im.style.left=(x-w/2)+'px';im.style.top=(y-h/2)+'px'; // centrée exactement sur le tap, quitte à déborder du cadre
   stage.appendChild(im);
   while(stage.children.length>8)stage.firstElementChild.remove();
   if(it){
