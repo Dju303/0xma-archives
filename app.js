@@ -37,14 +37,15 @@ const hd=u=>{const c=cid(u);return c?'https://assets.objkt.media/file/assets-003
 // Passerelle IPFS publique qui répond aux navigateurs sans page de vérification (ipfs.io et dweb.link en affichent une).
 const ipfs=u=>{const c=cid(u);return c?'https://ipfs.raribleuserdata.com/ipfs/'+c:''};
 window.imgErr=(el)=>{const l=(el.dataset.alt||'').split('|').filter(Boolean);if(!l.length){el.classList.add('missing');return}el.dataset.alt=l.slice(1).join('|');el.src=l[0]};
-const img=(srcs,alt,lazy=true)=>{const l=srcs.filter(Boolean);return `<img src="${esc(l[0]||'')}" data-alt="${esc(l.slice(1).join('|'))}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
+// Pas de loading="lazy" : certains navigateurs intégrés (Android) ne chargent jamais ces images.
+const img=(srcs,alt,lazy=false)=>{const l=srcs.filter(Boolean);return `<img src="${esc(l[0]||'')}" data-alt="${esc(l.slice(1).join('|'))}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} onerror="imgErr(this)">`};
 const local=p=>p.a?'img/'+p.slug+'.webp':'';
 const get=async q=>{const r=await fetch(API+q);if(!r.ok)throw new Error('TzKT '+r.status);return r.json()};
 const cover=(p,alt,lazy)=>img([ipfs(p.cov),hd(p.cov),ipfs(p.th),hd(p.th),local(p)],alt,lazy);
 const years=[...new Set(P.map(p=>p.d.slice(0,4)))];
 
 function home(){
- const panel=(p,i)=>`<a class="panel" href="#/${p.slug}" aria-label="${esc(p.t)}, ${p.d.slice(0,4)}">${cover(p,p.t,i>3)}<span class="cap"><b>${esc(p.t)}</b><span>${p.d.slice(0,4)}</span></span></a>`;
+ const panel=(p,i)=>`<a class="panel" href="#/${p.slug}" aria-label="${esc(p.t)}, ${p.d.slice(0,4)}">${cover(p,p.t)}<span class="cap"><b>${esc(p.t)}</b><span>${p.d.slice(0,4)}</span></span></a>`;
  app.innerHTML=`
  <section class="strip" aria-label="Collections">
   <div class="track" id="track" tabindex="0">${P.map(panel).join('')}</div>
