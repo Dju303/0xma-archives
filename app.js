@@ -110,7 +110,7 @@ async function viewer(p){
   im.dataset.alt=[ipfs(it.th),hd(it.th)].filter(Boolean).join('|');im.onerror=()=>imgErr(im);im.src=own(it);im.alt=it.name;
   for(const u of [ipfs(it.disp),hd(it.disp)].filter(Boolean)){const big=new Image();big.onload=()=>{if(vw===v&&v.list[v.i]?.id===key&&!im.dataset.big){im.dataset.big=1;im.src=u}};big.src=u}
   const nx=v.list[v.i+1];if(nx){const pre=new Image();pre.src=own(nx)}
-  $('v-who').innerHTML=`#${it.n} · <a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`;
+  $('v-who').innerHTML=`#${it.n} · ${esc(who(it))}`;
   $('v-n').textContent=(v.i+1)+' / '+n;
  };
  const step=d=>{if(vw!==v)return;$('v-tap').classList.add('gone');show(v.i+d)};
@@ -134,7 +134,6 @@ async function project(p){
    <dl class="kv"><dt>Publication</dt><dd>${fmt(p.d)}</dd><dt>Projet fxhash</dt><dd>n° ${p.id}</dd><dt>Code</dt><dd>${p.chain?'stocké sur la blockchain Tezos':'IPFS'}</dd><dt>Exemplaires</dt><dd id="p-n">…</dd><dt>Collectionneurs</dt><dd id="p-o">…</dd></dl>
    <div id="p-top"></div>
    <p class="desc" id="p-desc"></p>
-   <p><a href="https://objkt.com/collections/fxhash/projects/${p.id}">Voir la collection sur objkt</a></p>
   </div></div>
   <h2 style="margin-top:48px">Exemplaires et propriétaires</h2>
   <div class="tools"><input id="q" type="search" placeholder="Rechercher un numéro ou un propriétaire" aria-label="Rechercher un numéro ou un propriétaire"><select id="sort" aria-label="Trier"><option value="n">Par numéro</option><option value="o">Par propriétaire</option></select></div>
@@ -153,7 +152,7 @@ async function project(p){
   const by={};for(const it of list)(by[it.addr]=by[it.addr]||{addr:it.addr,alias:it.alias,k:0}).k++;
   const top=Object.values(by).sort((a,b)=>b.k-a.k).slice(0,5),max=top[0]?.k||1;
   $('p-n').textContent=list.length.toLocaleString('fr-FR')+' en circulation';$('p-o').textContent=Object.keys(by).length.toLocaleString('fr-FR');
-  $('p-top').innerHTML=top.length?'<p class="status">Plus grands collectionneurs</p>'+top.map(o=>`<div class="bar"><i style="width:${Math.max(4,o.k/max*60)}%"></i><span><a href="https://objkt.com/users/${esc(o.addr)}">${esc(who(o))}</a> · ${o.k}</span></div>`).join(''):'';
+  $('p-top').innerHTML=top.length?'<p class="status">Plus grands collectionneurs</p>'+top.map(o=>`<div class="bar"><i style="width:${Math.max(4,o.k/max*60)}%"></i><span>${esc(who(o))} · ${o.k}</span></div>`).join(''):'';
   drawIts();
  }catch(e){if(cur===p)$('st').textContent='Impossible de joindre TzKT pour le moment. Réessayez dans quelques minutes.'}
 }
@@ -173,8 +172,7 @@ function openIt(k){
  // Aperçu hébergé affiché tout de suite, remplacé par l'image en grand dès qu'IPFS ou objkt la livre.
  for(const u of [ipfs(it.disp),hd(it.disp)].filter(Boolean)){const big=new Image();big.onload=()=>{if($('dlg-t').dataset.k===String(it.id)&&!im.dataset.big){im.dataset.big=1;im.src=u}};big.src=u}im.alt=it.name;
  $('dlg-t').textContent=it.name;
- $('dlg-dl').innerHTML=[['Propriétaire',`<a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`],['Adresse',esc(it.addr)],['Depuis',it.since?esc(fmt(it.since)):'—'],['Jeton',esc(cur.c===V2?'gentk v2':'gentk v3')+' n° '+esc(it.id)]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
- $('dlg-a').href=`https://objkt.com/tokens/${cur.c}/${encodeURIComponent(it.id)}`;
+ $('dlg-dl').innerHTML=[['Propriétaire',`${esc(who(it))}`],['Adresse',esc(it.addr)],['Depuis',it.since?esc(fmt(it.since)):'—'],['Jeton',esc(cur.c===V2?'gentk v2':'gentk v3')+' n° '+esc(it.id)]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  if(!dlg.open)dlg.showModal();
 }
 const step=d=>{const l=filtered();if(!l.length)return;openIt(l[(at+d+l.length)%l.length].id)};
@@ -195,11 +193,9 @@ function chrono(){
 function about(){
  app.innerHTML=`<section class="band"><div class="in about"><div><h2>À propos</h2>
  <p>Olivier Mattia publie sous le nom 0xma des œuvres génératives écrites avec p5.js. La plupart s'enregistrent en PNG avec la touche S, et les touches 1 à 9 changent la résolution du rendu.</p>
- <p>fxhash ayant fermé, ce site lit directement la blockchain Tezos : la liste des exemplaires et leurs propriétaires sont toujours à jour. Les images viennent d'objkt. <i>5-grid Compression</i> et <i>Wefts</i> ont leur code stocké sur la chaîne elle-même.</p></div>
+ <p>fxhash ayant fermé, ce site lit directement la blockchain Tezos : la liste des exemplaires et leurs propriétaires sont toujours à jour. Les images sont hébergées sur ce site. <i>5-grid Compression</i> et <i>Wefts</i> ont leur code stocké sur la chaîne elle-même.</p></div>
  <ul class="links">
-  <li><a href="https://objkt.com/users/${ARTIST}/created">Œuvres sur objkt</a><span>objkt.com</span></li>
   <li><a href="https://killedbyapixel.github.io/fxhashArchive/#/artist/${ARTIST}">Page artiste sur l'archive fxhash</a><span>killedbyapixel.github.io</span></li>
-  <li><a href="https://objkt.com/users/${ARTIST2}/created">Œuvres de 2022 sur objkt</a><span>objkt.com</span></li>
   <li><a href="https://tzkt.io/${ARTIST}">Adresses Tezos sur TzKT</a><span>${short(ARTIST)}, ${short(ARTIST2)}</span></li>
   <li><a href="https://x.com/0xm4tt1a">Twitter / X</a><span>@0xm4tt1a</span></li>
  </ul></div></section>`;
