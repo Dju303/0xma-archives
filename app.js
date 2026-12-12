@@ -78,10 +78,57 @@ async function totals(){
 }
 
 let list=[],shown=48,cur=null;
+// Exemplaires en circulation et propriétaires actuels, lus une fois par collection.
+const cache={};
+function load(p){
+ return cache[p.slug]||(cache[p.slug]=get(`/tokens/balances?token.contract=${p.c}&token.metadata.generatorUri=${encodeURIComponent(p.g)}&balance.gt=0&account.ne=${BURN}&select=account,token.tokenId,token.metadata.name,token.metadata.displayUri,token.metadata.thumbnailUri,token.metadata.description,lastTime&limit=10000`)
+  .then(rows=>({desc:rows[0]&&rows[0]['token.metadata.description'],list:rows.map(r=>({id:r['token.tokenId'],name:r['token.metadata.name']||'',n:+((r['token.metadata.name']||'').split('#').pop())||0,disp:r['token.metadata.displayUri'],th:r['token.metadata.thumbnailUri'],addr:r.account.address,alias:r.account.alias||'',since:r.lastTime})).sort((a,b)=>a.n-b.n)}))
+  .catch(e=>{delete cache[p.slug];throw e}));
+}
+
+// Visionneuse : un exemplaire à la fois en plein écran. Toucher la moitié droite avance, la gauche recule ;
+// glisser et les flèches du clavier font de même. Le lien en bas ouvre la collection complète.
+let vw=null;
+async function viewer(p){
+ cur=p;
+ app.innerHTML=`<section class="viewer" aria-label="${esc(p.t)}, visionneuse">
+  <div class="stage"><img id="v-img" alt=""></div>
+  <button class="zone prev" id="v-prev" type="button" aria-label="Exemplaire précédent"></button>
+  <button class="zone next" id="v-next" type="button" aria-label="Exemplaire suivant"></button>
+  <div class="meta"><span id="v-who"></span><span id="v-n" aria-live="polite"></span></div>
+  <p class="tap" id="v-tap">Touchez l'image pour passer à l'exemplaire suivant</p>
+  <div class="foot"><h1>${esc(p.t)}</h1><a class="all" href="#/${p.slug}/tout">Voir la collection complète ›</a></div>
+ </section>`;
+ const v=vw={p,i:-1,list:[]};
+ const im=$('v-img');
+ const show=i=>{
+  const n=v.list.length;v.i=((i+1)%(n+1)+(n+1))%(n+1)-1; // -1 = aperçu officiel, puis chaque exemplaire
+  delete im.dataset.big;im.classList.remove('missing');
+  if(v.i<0){im.dataset.alt=[ipfs(p.cov),hd(p.cov),ipfs(p.th),hd(p.th)].filter(Boolean).join('|');im.onerror=()=>imgErr(im);im.src='covers/'+p.slug+'.webp';im.alt=p.t;
+   $('v-who').textContent='Aperçu de la collection';$('v-n').textContent=n?n+' exemplaires':'';return}
+  const it=v.list[v.i],key=it.id;
+  im.dataset.alt=[ipfs(it.th),hd(it.th)].filter(Boolean).join('|');im.onerror=()=>imgErr(im);im.src=own(it);im.alt=it.name;
+  for(const u of [ipfs(it.disp),hd(it.disp)].filter(Boolean)){const big=new Image();big.onload=()=>{if(vw===v&&v.list[v.i]?.id===key&&!im.dataset.big){im.dataset.big=1;im.src=u}};big.src=u}
+  const nx=v.list[v.i+1];if(nx){const pre=new Image();pre.src=own(nx)}
+  $('v-who').innerHTML=`#${it.n} · <a href="https://objkt.com/users/${esc(it.addr)}">${esc(who(it))}</a>`;
+  $('v-n').textContent=(v.i+1)+' / '+n;
+ };
+ const step=d=>{if(vw!==v)return;$('v-tap').classList.add('gone');show(v.i+d)};
+ $('v-prev').addEventListener('click',()=>step(-1));
+ $('v-next').addEventListener('click',()=>step(1));
+ let x0=null;
+ const sec=app.querySelector('.viewer');
+ sec.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ sec.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){e.preventDefault();step(dx<0?1:-1)}});
+ show(-1);
+ try{const got=await load(p);if(vw!==v)return;v.list=got.list;show(v.i)}
+ catch(e){if(vw===v)$('v-n').textContent='Propriétaires indisponibles pour le moment'}
+}
+addEventListener('keydown',e=>{if(!vw||!document.contains($('v-img'))||dlg.open)return;if(e.key==='ArrowRight'){e.preventDefault();$('v-next').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('v-prev').click()}});
 async function project(p){
  cur=p;shown=48;list=[];
  app.innerHTML=`<section class="band"><div class="in">
-  <a class="back" href="#/">‹ Toutes les œuvres</a>
+  <a class="back" href="#/${p.slug}">‹ Visionneuse</a>
   <div class="proj"><div class="cover">${cover(p,p.t,false)}</div>
   <div><h1>${esc(p.t)}</h1>
    <dl class="kv"><dt>Publication</dt><dd>${fmt(p.d)}</dd><dt>Projet fxhash</dt><dd>n° ${p.id}</dd><dt>Code</dt><dd>${p.chain?'stocké sur la blockchain Tezos':'IPFS'}</dd><dt>Exemplaires</dt><dd id="p-n">…</dd><dt>Collectionneurs</dt><dd id="p-o">…</dd></dl>
@@ -99,10 +146,10 @@ async function project(p){
  $('sort').addEventListener('change',()=>{shown=48;drawIts()});
  $('more').addEventListener('click',()=>{shown+=48;drawIts()});
  try{
-  const rows=await get(`/tokens/balances?token.contract=${p.c}&token.metadata.generatorUri=${encodeURIComponent(p.g)}&balance.gt=0&account.ne=${BURN}&select=account,token.tokenId,token.metadata.name,token.metadata.displayUri,token.metadata.thumbnailUri,token.metadata.description,lastTime&limit=10000`);
+  const got=await load(p);
   if(cur!==p)return;
-  list=rows.map(r=>({id:r['token.tokenId'],name:r['token.metadata.name']||'',n:+((r['token.metadata.name']||'').split('#').pop())||0,disp:r['token.metadata.displayUri'],th:r['token.metadata.thumbnailUri'],addr:r.account.address,alias:r.account.alias||'',since:r.lastTime})).sort((a,b)=>a.n-b.n);
-  const desc=rows[0]&&rows[0]['token.metadata.description'];if(desc)$('p-desc').textContent=desc;
+  list=got.list;
+  if(got.desc)$('p-desc').textContent=got.desc;
   const by={};for(const it of list)(by[it.addr]=by[it.addr]||{addr:it.addr,alias:it.alias,k:0}).k++;
   const top=Object.values(by).sort((a,b)=>b.k-a.k).slice(0,5),max=top[0]?.k||1;
   $('p-n').textContent=list.length.toLocaleString('fr-FR')+' en circulation';$('p-o').textContent=Object.keys(by).length.toLocaleString('fr-FR');
@@ -161,8 +208,10 @@ function about(){
 async function route(){
  const h=location.hash.replace(/^#\/?/,'');
  if(dlg.open)dlg.close();
- const p=P.find(p=>p.slug===h);
- if(p)project(p);else if(h==='chronologie')chrono();else if(h==='a-propos')about();else home();
+ const [slug,sub]=h.split('/');
+ const p=P.find(p=>p.slug===slug);
+ vw=null;
+ if(p)(sub==='tout'?project:viewer)(p);else if(h==='chronologie')chrono();else if(h==='a-propos')about();else home();
  document.querySelectorAll('nav a').forEach(a=>{const on=a.getAttribute('href')==='#/'+(p?'':h);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  document.title=p?p.t+' · 0xma':'0xma, archives';
  window.scrollTo(0,0);

@@ -113,3 +113,19 @@ dialog::backdrop{background:rgba(10,10,10,.75)}
 @media(max-width:700px){.strip{height:auto;max-height:none}.track{flex-direction:column;overflow:visible}.panel{height:auto}.panel img{width:100%;height:auto}.giant{display:none}.hint{display:none}}
 @media(prefers-reduced-motion:reduce){.panel img,.cap{transition:none}.panel:hover img{transform:none}}
 img.missing{visibility:hidden}
+
+/* Visionneuse d'une collection, un exemplaire à la fois. */
+.viewer{position:relative;height:calc(100vh - 58px);height:calc(100svh - 58px);min-height:420px;background:var(--wall);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.viewer .stage{position:absolute;top:52px;bottom:clamp(96px,16vh,170px);left:16px;right:16px;display:flex;align-items:center;justify-content:center}
+.viewer .stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.28))}
+.viewer .zone{position:absolute;top:0;bottom:clamp(96px,16vh,170px);width:50%;background:none;border:0;padding:0;z-index:2;-webkit-tap-highlight-color:transparent}
+.viewer .prev{left:0;cursor:w-resize}.viewer .next{right:0;cursor:e-resize}
+.viewer .zone:focus-visible{outline:3px solid var(--red);outline-offset:-6px}
+.viewer .meta{position:absolute;top:16px;left:max(5vw,16px);right:max(5vw,16px);display:flex;justify-content:space-between;gap:16px;font-size:14px;color:var(--mute);z-index:3;pointer-events:none}
+.viewer .meta a{pointer-events:auto;color:var(--ink)}
+.viewer .tap{position:absolute;left:0;right:0;bottom:clamp(100px,17vh,176px);text-align:center;font-size:13px;color:var(--mute);margin:0;z-index:1;transition:opacity .5s}
+.viewer .tap.gone{opacity:0}
+.viewer .foot{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 24px;z-index:3}
+.viewer h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(40px,8vw,110px);line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.01em}
+.viewer .all{font-weight:700;white-space:nowrap;text-underline-offset:4px;padding:8px 0}
+@media(prefers-reduced-motion:reduce){.viewer .tap{transition:none}}
